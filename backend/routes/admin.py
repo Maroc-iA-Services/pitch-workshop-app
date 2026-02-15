@@ -22,6 +22,11 @@ from jose import jwt
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
+# Persistent storage for PDFs
+DATA_DIR = os.getenv("DATA_DIR", ".")
+PDFS_DIR = os.path.join(DATA_DIR, "pdfs")
+os.makedirs(PDFS_DIR, exist_ok=True)
+
 SECRET_KEY = os.getenv("SECRET_KEY", "workshop-maroc-ia-secret-key-2024")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "maroc-ia-2024")
 ALGORITHM = "HS256"
@@ -215,7 +220,7 @@ def export_all_pdfs(db: Session = Depends(get_db), _=Depends(get_admin_token)):
                 if not pdf_path or not os.path.exists(pdf_path):
                     try:
                         student_dict = {col.name: getattr(student, col.name) for col in Student.__table__.columns}
-                        pdf_path = generate_pdf(student_dict)
+                        pdf_path = generate_pdf(student_dict, output_dir=PDFS_DIR)
                         student.pdf_path = pdf_path
                         db.commit()
                     except Exception as e:

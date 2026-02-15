@@ -13,6 +13,11 @@ from services.pdf_generator import generate_pdf
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/students", tags=["students"])
 
+# Persistent storage for PDFs
+DATA_DIR = os.getenv("DATA_DIR", ".")
+PDFS_DIR = os.path.join(DATA_DIR, "pdfs")
+os.makedirs(PDFS_DIR, exist_ok=True)
+
 
 @router.post("/submit", response_model=StudentResponse)
 def submit_student(data: StudentSubmit, db: Session = Depends(get_db)):
@@ -35,7 +40,7 @@ def submit_student(data: StudentSubmit, db: Session = Depends(get_db)):
         # Generate PDF - non-blocking: if it fails, we still save the data
         try:
             student_dict = {col.name: getattr(student, col.name) for col in Student.__table__.columns}
-            pdf_path = generate_pdf(student_dict)
+            pdf_path = generate_pdf(student_dict, output_dir=PDFS_DIR)
             student.pdf_path = pdf_path
             logger.info(f"PDF generated: {pdf_path}")
         except Exception as e:
@@ -65,7 +70,7 @@ def download_pdf(student_id: int, db: Session = Depends(get_db)):
         # Regenerate PDF on demand
         try:
             student_dict = {col.name: getattr(student, col.name) for col in Student.__table__.columns}
-            pdf_path = generate_pdf(student_dict)
+            pdf_path = generate_pdf(student_dict, output_dir=PDFS_DIR)
             student.pdf_path = pdf_path
             db.commit()
             logger.info(f"PDF regenerated for student {student_id}")

@@ -19,8 +19,11 @@ logger = logging.getLogger(__name__)
 # Create tables
 Base.metadata.create_all(bind=engine)
 
-# Create pdfs directory
-os.makedirs("pdfs", exist_ok=True)
+# Create pdfs directory in persistent storage
+DATA_DIR = os.getenv("DATA_DIR", ".")
+PDFS_DIR = os.path.join(DATA_DIR, "pdfs")
+os.makedirs(PDFS_DIR, exist_ok=True)
+logger.info(f"PDFs directory: {PDFS_DIR}")
 
 app = FastAPI(
     title="Maroc iA Services - Workshop Pitch",

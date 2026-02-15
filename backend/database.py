@@ -5,7 +5,14 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./workshop.db")
+# Use persistent data directory (Railway Volume) if available
+DATA_DIR = os.getenv("DATA_DIR", ".")
+os.makedirs(DATA_DIR, exist_ok=True)
+
+db_path = os.path.join(DATA_DIR, "workshop.db")
+DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{db_path}")
+
+logger.info(f"Database path: {db_path}")
 
 engine = create_engine(
     DATABASE_URL,
