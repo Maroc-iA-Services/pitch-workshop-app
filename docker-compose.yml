@@ -1,0 +1,23 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-maroc-ia-2024}
+      - SECRET_KEY=${SECRET_KEY:-workshop-maroc-ia-secret-key}
+      - FRONTEND_URL=http://localhost:3000
+    volumes:
+      - db_data:/app
+      - pdf_data:/app/pdfs
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  db_data:
+  pdf_data:
